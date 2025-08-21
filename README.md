@@ -1,8 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Demo Strapi Next.js
+
+A powerful Next.js application with Strapi CMS integration that supports dynamic page creation using dynamic zones.
+
+## Features
+
+- **Dynamic Page Creation**: Create and manage pages through Strapi CMS
+- **Dynamic Zones**: Flexible content blocks including:
+  - Hero sections with background images
+  - Text sections with rich content
+  - Image galleries with multiple layout options
+  - Feature sections with icons
+  - Contact forms with configurable fields
+- **SEO Optimized**: Built-in metadata management and Open Graph support
+- **Responsive Design**: Mobile-first design with Tailwind CSS
+- **Type Safety**: Full TypeScript support with Strapi type definitions
+- **App Router**: Uses Next.js 13+ App Router for optimal performance
+
+## Tech Stack
+
+- **Frontend**: Next.js 15, TypeScript, Tailwind CSS
+- **CMS**: Strapi (headless CMS)
+- **HTTP Client**: Axios with custom Strapi client
+- **Styling**: Tailwind CSS with custom components
+- **Deployment**: Vercel ready
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ and npm/yarn/pnpm
+- Strapi CMS instance (local or hosted)
+
+### Installation
+
+1. Clone the repository and install dependencies:
+
+```bash
+npm install
+# or
+yarn install
+# or
+pnpm install
+```
+
+2. Set up environment variables:
+
+```bash
+cp .env.example .env.local
+```
+
+Edit `.env.local` with your Strapi configuration:
+
+```env
+NEXT_PUBLIC_STRAPI_URL=http://localhost:1337
+STRAPI_API_TOKEN=your_strapi_api_token_here
+```
+
+3. Start the development server:
 
 ```bash
 npm run dev
@@ -10,27 +64,168 @@ npm run dev
 yarn dev
 # or
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Strapi Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Required Content Types
 
-## Learn More
+Create these content types in your Strapi admin panel:
 
-To learn more about Next.js, take a look at the following resources:
+#### 1. Page Collection Type
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **title** (Text, required)
+- **slug** (UID, required, attached to title)
+- **description** (Text)
+- **metaTitle** (Text)
+- **metaDescription** (Text)
+- **ogImage** (Media, single)
+- **content** (Dynamic Zone, required)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+#### 2. Navigation Collection Type
 
-## Deploy on Vercel
+- **title** (Text, required)
+- **slug** (UID, required)
+- **items** (JSON field for navigation structure)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+#### 3. Global Single Type
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **siteName** (Text, required)
+- **siteDescription** (Text)
+- **defaultSeo** (Component)
+- **logo** (Media, single)
+- **favicon** (Media, single)
+
+### Dynamic Zone Components
+
+Create these components for the dynamic zones:
+
+#### sections.hero
+
+- **title** (Text, required)
+- **subtitle** (Text)
+- **description** (Rich Text)
+- **backgroundImage** (Media, single)
+- **ctaText** (Text)
+- **ctaLink** (Text)
+
+#### sections.text
+
+- **title** (Text)
+- **content** (Rich Text, required)
+- **alignment** (Enumeration: left, center, right)
+
+#### sections.image-gallery
+
+- **title** (Text)
+- **images** (Media, multiple)
+- **layout** (Enumeration: grid, carousel, masonry)
+
+#### sections.features
+
+- **title** (Text, required)
+- **subtitle** (Text)
+- **features** (Repeatable Component)
+  - **title** (Text, required)
+  - **description** (Text, required)
+  - **icon** (Media, single)
+
+#### sections.contact-form
+
+- **title** (Text, required)
+- **description** (Text)
+- **submitText** (Text)
+- **fields** (Repeatable Component)
+  - **name** (Text, required)
+  - **label** (Text, required)
+  - **type** (Enumeration: text, email, textarea, select)
+  - **required** (Boolean)
+  - **placeholder** (Text)
+  - **options** (JSON, for select fields)
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── [...slug]/         # Dynamic page routes
+│   ├── layout.tsx         # Root layout with navigation
+│   ├── page.tsx          # Home page
+│   └── globals.css       # Global styles
+├── components/
+│   ├── Navigation.tsx    # Site navigation
+│   └── dynamic-zones/    # Dynamic zone components
+│       ├── DynamicZoneRenderer.tsx
+│       ├── HeroSection.tsx
+│       ├── TextSection.tsx
+│       ├── ImageGallery.tsx
+│       ├── FeatureSection.tsx
+│       └── ContactForm.tsx
+├── lib/
+│   └── strapi.ts         # Strapi API client
+└── types/
+    └── strapi.ts         # TypeScript definitions
+```
+
+## API Routes
+
+The application automatically generates routes for all pages created in Strapi:
+
+- `/` - Home page (slug: "home")
+- `/[slug]` - Any page with matching slug
+- `/[...slug]` - Nested routes (e.g., `/about/team`)
+
+## Development
+
+### Adding New Dynamic Zone Components
+
+1. Create the TypeScript interface in `src/types/strapi.ts`
+2. Add the component to the `DynamicZoneComponent` union type
+3. Create the React component in `src/components/dynamic-zones/`
+4. Add the component to the switch statement in `DynamicZoneRenderer.tsx`
+
+### Customizing Styles
+
+The project uses Tailwind CSS. You can:
+
+- Modify `tailwind.config.ts` for theme customization
+- Add custom styles in `src/app/globals.css`
+- Create new component-specific styles
+
+## Deployment
+
+### Vercel (Recommended)
+
+1. Push your code to GitHub
+2. Connect your repository to Vercel
+3. Set environment variables in Vercel dashboard
+4. Deploy
+
+### Environment Variables for Production
+
+```env
+NEXT_PUBLIC_STRAPI_URL=https://your-strapi-instance.com
+STRAPI_API_TOKEN=your_production_api_token
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+## Support
+
+For issues and questions:
+
+- Check the [GitHub Issues](https://github.com/your-repo/issues)
+- Review the [Strapi Documentation](https://docs.strapi.io)
+- Check the [Next.js Documentation](https://nextjs.org/docs)
